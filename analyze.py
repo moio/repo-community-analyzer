@@ -1,5 +1,6 @@
 import subprocess
 import datetime
+import csv
 
 def get_contributors(start_date, end_date):
     """
@@ -43,11 +44,24 @@ def get_top_contributors_quarterly(quarters=4, top_n=10):
 
     return result
 
+def export_to_csv(data, filename="analysis_results.csv"):
+    """Exports the analysis results to a CSV file."""
+    with open(filename, 'w', newline='', encoding='utf-8') as csvfile:
+        writer = csv.writer(csvfile)
+        writer.writerow(["Quarter", "Contributor", "Commits"])
+        for quarter, contributors in sorted(data.items()):
+            for contributor, commits in contributors:
+                writer.writerow([quarter, contributor, commits])
+
 if __name__ == "__main__":
     quarterly_top_contributors = get_top_contributors_quarterly()
     print("Top Contributors:")
     for quarter, contributors in sorted(quarterly_top_contributors.items()):
         print(f"\n{quarter}:")
         for contributor, commits in contributors:
-            print(f"  {contributor}: {commits} commits")
+            print(f"  - {contributor}: {commits} commits")
         print()
+
+    # Export results to CSV
+    export_to_csv(quarterly_top_contributors)
+    print("\nAnalysis results exported to analysis_results.csv")
