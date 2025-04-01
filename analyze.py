@@ -11,7 +11,7 @@ def get_contributors(start_date, end_date):
             'git', 'log',
             f'--since={start_date}',
             f'--until={end_date}',
-            '--pretty=format:%aN <%aE>',
+            '--pretty=format:%aN,%aE',
             '--no-merges'
         ], stderr=subprocess.STDOUT, text=True)
     except subprocess.CalledProcessError as e:
@@ -23,9 +23,9 @@ def get_contributors(start_date, end_date):
 
     return sorted(contributors.items(), key=lambda item: item[1], reverse=True)
 
-def get_top_contributors_quarterly(quarters=4, top_n=10):
+def get_contributors_quarterly(quarters=4):
     """
-    Returns the top N contributors to the Git repository in the current directory within a number of quarters.
+    Returns all contributors to the Git repository in the current directory within a number of quarters.
     """
     result = {}
     today = datetime.date.today()
@@ -38,7 +38,7 @@ def get_top_contributors_quarterly(quarters=4, top_n=10):
         quarter_end = today_first_quarter_day+ datetime.timedelta(days=90 * -i)
 
         quarter_str = f"{quarter_start.year}-Q{quarter_start.month // 3 + 1}"
-        contributors = get_contributors(quarter_start.strftime('%Y-%m-%d'), quarter_end.strftime('%Y-%m-%d')[:top_n])
+        contributors = get_contributors(quarter_start.strftime('%Y-%m-%d'), quarter_end.strftime('%Y-%m-%d'))
 
         result[quarter_str] = contributors
 
@@ -48,17 +48,19 @@ def export_to_csv(data, filename="analysis_results.csv"):
     """Exports the analysis results to a CSV file."""
     with open(filename, 'w', newline='', encoding='utf-8') as csvfile:
         writer = csv.writer(csvfile)
-        writer.writerow(["Quarter", "Contributor", "Commits"])
+        writer.writerow(["Quarter", "Contributor Name", "Contributor Email", "Contributor Email Domain", "Commits"])
         for quarter, contributors in sorted(data.items()):
             for contributor, commits in contributors:
-                writer.writerow([quarter, contributor, commits])
+                name, email = contributor.split(",")
+                email_domain = email.split('@')[1]
+                writer.writerow([quarter, name, email, email_domain, commits])
 
 if __name__ == "__main__":
-    quarterly_top_contributors = get_top_contributors_quarterly()
-    print("Top Contributors:")
+    quarterly_top_contributors = get_contributors_quarterly()
+    print("Top 10 Contributors:")
     for quarter, contributors in sorted(quarterly_top_contributors.items()):
         print(f"\n{quarter}:")
-        for contributor, commits in contributors:
+        for contributor, commits in contributors[:10]:
             print(f"  - {contributor}: {commits} commits")
         print()
 
