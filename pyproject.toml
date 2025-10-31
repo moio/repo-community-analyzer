@@ -1,0 +1,13 @@
+[project]
+name = "repo-community-analyzer"
+version = "0.1.0"
+dependencies = ["matplotlib", "requests"]
+
+[project.optional-dependencies]
+dev = [
+    "flake8",
+    "black",
+]
+
+[tool.setuptools.packages.find]
+where = ["."]
